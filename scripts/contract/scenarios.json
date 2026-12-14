@@ -1,0 +1,339 @@
+{
+  "description": "Deterministic MCP tool calls replayed against a fake companion. Used to record the v0.3.3 (JavaScript) contract and to assert the TypeScript rewrite reproduces it exactly.",
+  "calls": [
+    { "upstream": "ok", "name": "jiji_connection_status", "arguments": {} },
+    { "upstream": "ok", "name": "jiji_open_sign_in", "arguments": {} },
+    {
+      "upstream": "ok",
+      "name": "jiji_search",
+      "arguments": { "query": "router" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_search",
+      "arguments": {
+        "query": "panel",
+        "sort": "price",
+        "limit": 2,
+        "region_id": 1,
+        "category_id": 9,
+        "category_slug": "solar-energy-products",
+        "region_slug": "lagos",
+        "min_price": 10,
+        "max_price": 500,
+        "filters": {
+          "filter_attr_1484_condition": "Used",
+          "filter_attr_2330_brand": ["A&B", "Example"]
+        }
+      }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_next_page",
+      "arguments": { "cursor": "$cursor:1" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_next_page",
+      "arguments": { "cursor": "$cursor:2", "limit": 20 }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_next_page",
+      "arguments": { "cursor": "8abc051b-8410-4985-9b41-be8b41642804" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_search",
+      "arguments": {
+        "query": "panel",
+        "filters": { "filter_attr_1484_condition": "Used" }
+      }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_search",
+      "arguments": { "query": "panel", "min_price": 50, "max_price": 10 }
+    },
+    { "upstream": "ok", "name": "jiji_search", "arguments": { "query": "" } },
+    {
+      "upstream": "ok",
+      "name": "jiji_search",
+      "arguments": {
+        "query": "panel",
+        "filters": { "redirect": "https://evil.test" }
+      }
+    },
+    {
+      "upstream": "forbidden",
+      "name": "jiji_search",
+      "arguments": { "query": "router" }
+    },
+    {
+      "upstream": "changed",
+      "name": "jiji_search",
+      "arguments": { "query": "router" }
+    },
+    {
+      "upstream": "error",
+      "name": "jiji_search",
+      "arguments": { "query": "router" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_listing_details",
+      "arguments": { "guid": "abcdefgh12345678" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_listing_details",
+      "arguments": { "guid": "bad/guid" }
+    },
+    {
+      "upstream": "changed",
+      "name": "jiji_listing_details",
+      "arguments": { "guid": "abcdefgh12345678" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_compare_listings",
+      "arguments": {
+        "guids": ["abcdefgh12345678", "ijklmnop12345678", "abcdefgh12345678"]
+      }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_compare_listings",
+      "arguments": { "guids": ["abcdefgh12345678"] }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_market_prices",
+      "arguments": { "query": "router" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_market_prices",
+      "arguments": {
+        "query": "router",
+        "category_slug": "networking-products",
+        "filters": { "filter_attr_1484_condition": "New" }
+      }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_seller_contact",
+      "arguments": {
+        "guid": "abcdefgh12345678",
+        "purchase_purpose": "Compare one shortlisted router for purchase"
+      }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_seller_contact",
+      "arguments": { "guid": "abcdefgh12345678", "purchase_purpose": "short" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_whatsapp_handoff",
+      "arguments": {
+        "guid": "abcdefgh12345678",
+        "purchase_purpose": "Purchase one shortlisted router"
+      }
+    },
+    {
+      "upstream": "intl-phone",
+      "name": "jiji_whatsapp_handoff",
+      "arguments": {
+        "guid": "abcdefgh12345678",
+        "purchase_purpose": "Purchase one shortlisted router"
+      }
+    },
+    {
+      "upstream": "no-phone",
+      "name": "jiji_whatsapp_handoff",
+      "arguments": {
+        "guid": "abcdefgh12345678",
+        "purchase_purpose": "Purchase one shortlisted router"
+      }
+    },
+    { "upstream": "ok", "name": "jiji_list_conversations", "arguments": {} },
+    {
+      "upstream": "ok",
+      "name": "jiji_read_conversation",
+      "arguments": { "key": "aaaaaaaaaaaaaaaaaaaaaaaa" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_read_conversation",
+      "arguments": { "key": "not-a-key" }
+    },
+    { "upstream": "ok", "name": "jiji_saved_listings", "arguments": {} },
+    {
+      "upstream": "ok",
+      "name": "jiji_prepare_message",
+      "arguments": { "guid": "abcdefgh12345678" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_prepare_message",
+      "arguments": { "guid": "abcdefgh12345678", "offer_amount": 90 }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_prepare_message",
+      "arguments": {
+        "guid": "abcdefgh12345678",
+        "message": "Hello, is delivery possible?",
+        "offer_amount": 95.5
+      }
+    },
+    {
+      "upstream": "no-chat",
+      "name": "jiji_prepare_message",
+      "arguments": { "guid": "abcdefgh12345678" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_message_status",
+      "arguments": { "id": "11111111-1111-4111-8111-111111111111" }
+    },
+    { "upstream": "ok", "name": "jiji_capabilities", "arguments": {} },
+    {
+      "upstream": "ok",
+      "name": "jiji_capabilities",
+      "arguments": { "section": "reads" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_capabilities",
+      "arguments": { "section": "actions", "name": "follow_seller" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_capabilities",
+      "arguments": { "section": "workflows", "name": "nope" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_capabilities",
+      "arguments": { "section": "workflows" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_account_data",
+      "arguments": {
+        "resource": "listing_filters",
+        "parameters": { "slug": "solar-energy-products" }
+      }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_account_data",
+      "arguments": { "resource": "personal_details" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_account_data",
+      "arguments": {
+        "resource": "personal_details",
+        "parameters": { "next_url": "https://evil.example" }
+      }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_account_data",
+      "arguments": {
+        "resource": "order",
+        "parameters": { "guid": "abcdefgh12345678" }
+      }
+    },
+    {
+      "upstream": "forbidden",
+      "name": "jiji_account_data",
+      "arguments": { "resource": "my_adverts" }
+    },
+    {
+      "upstream": "error",
+      "name": "jiji_account_data",
+      "arguments": { "resource": "my_adverts" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_account_data",
+      "arguments": { "resource": "not_a_resource" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_prepare_action",
+      "arguments": {
+        "operation": "follow_seller",
+        "parameters": { "id": 7 },
+        "purpose": "Follow a trusted seller"
+      }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_prepare_action",
+      "arguments": {
+        "operation": "update_business",
+        "parameters": { "details": { "password": "x" } },
+        "purpose": "Update business"
+      }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_prepare_action",
+      "arguments": {
+        "operation": "follow_seller",
+        "parameters": { "id": "../other" },
+        "purpose": "Follow seller"
+      }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_prepare_advert",
+      "arguments": {
+        "category_id": 5,
+        "region_id": 7,
+        "fields": { "title": "Example router", "price": 100 }
+      }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_prepare_advert",
+      "arguments": {
+        "advert_id": 12,
+        "category_id": 5,
+        "region_id": 7,
+        "fields": { "csrf_token": "x" }
+      }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_open_workflow",
+      "arguments": { "workflow": "messages" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_open_workflow",
+      "arguments": { "workflow": "pay" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_inspect_workflow",
+      "arguments": { "workflow": "business" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_action_status",
+      "arguments": { "id": "11111111-1111-4111-8111-111111111111" }
+    },
+    {
+      "upstream": "ok",
+      "name": "jiji_action_status",
+      "arguments": { "id": "not-a-uuid" }
+    },
+    { "upstream": "ok", "name": "jiji_unknown_tool", "arguments": {} }
+  ]
+}
