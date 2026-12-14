@@ -5,3 +5,5 @@ work/
 scripts/native-host.sh
 wrangler.local.jsonc
 .wrangler/
+dist/
+coverage/

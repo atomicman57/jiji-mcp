@@ -1,0 +1,11 @@
+{
+  // Editor / lint / test view of the whole repo. Builds use tsconfig.worker.json
+  // (Cloudflare runtime) and tsconfig.node.json (local stdio server + companion).
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node", "@cloudflare/workers-types"],
+    "noEmit": true
+  },
+  "include": ["src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "vitest.config.ts"]
+}

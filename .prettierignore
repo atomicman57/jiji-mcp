@@ -1,0 +1,15 @@
+node_modules/
+dist/
+work/
+.wrangler/
+coverage/
+package-lock.json
+# Generated / recorded artefacts: compared byte-for-byte by tests.
+FEATURES.json
+tests/fixtures/
+# Shipped browser assets and pre-existing prose docs are moved, not rewritten.
+assets/
+D1-STORAGE.md
+FEATURES.md
+SECURITY.md
+VALIDATION.md
