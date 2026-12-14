@@ -8,9 +8,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { createServer } from "../../src/tools.mjs";
 import { fakeCompanion } from "./fake-companion.mjs";
 
-const scenarios = JSON.parse(
-  await readFile(new URL("./scenarios.json", import.meta.url), "utf8"),
-);
+const scenarios = JSON.parse(await readFile(new URL("./scenarios.json", import.meta.url), "utf8"));
 const fixed = new Set([
   "11111111-1111-4111-8111-111111111111",
   "22222222-2222-4222-8222-222222222222",
@@ -69,6 +67,4 @@ await writeFile(
 );
 await client.close();
 await server.close();
-console.log(
-  `Recorded ${contract.tools.length} tools and ${calls.length} calls.`,
-);
+console.log(`Recorded ${contract.tools.length} tools and ${calls.length} calls.`);

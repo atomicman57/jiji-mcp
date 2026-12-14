@@ -13,10 +13,7 @@ const advert = (guid, extra = {}) => ({
     { name: "Condition", value: "Used" },
     { name: "Speed", value: "300", unit: "Mbps" },
   ],
-  images: [
-    "https://pictures.example.test/1.webp",
-    { url: "https://pictures.example.test/2.webp" },
-  ],
+  images: ["https://pictures.example.test/1.webp", { url: "https://pictures.example.test/2.webp" }],
   labels: ["verified"],
   paid_info: { tier: "top" },
   user_id: 7,
@@ -46,8 +43,7 @@ const firstPage = {
       { title: "No guid" },
     ],
   },
-  next_url:
-    "https://jiji.ng/api_web/v1/listing?query=router&page=2&crsr=opaque&lsmid=session",
+  next_url: "https://jiji.ng/api_web/v1/listing?query=router&page=2&crsr=opaque&lsmid=session",
 };
 const secondPage = {
   adverts_list: {
@@ -61,17 +57,13 @@ const PLAN_ID = "22222222-2222-4222-8222-222222222222";
 export function fakeCompanion(variant) {
   return async (m) => {
     if (variant === "error" && !["fetch", "resource"].includes(m.action))
-      throw new Error(
-        "Browser bridge offline. Connect the Jiji MCP companion on your computer.",
-      );
+      throw new Error("Browser bridge offline. Connect the Jiji MCP companion on your computer.");
     if (m.action === "fetch") {
       if (variant === "forbidden") return { status: 403 };
-      if (variant === "changed")
-        return { status: 200, body: { unexpected: true } };
+      if (variant === "changed") return { status: 200, body: { unexpected: true } };
       if (variant === "error")
         return {
-          error:
-            "Jiji request failed. Check the browser; no automatic retry was attempted.",
+          error: "Jiji request failed. Check the browser; no automatic retry was attempted.",
         };
       if (m.path.endsWith("_phone.json"))
         return {
@@ -82,12 +74,7 @@ export function fakeCompanion(variant) {
                 ? ["+234 800 000 0000"]
                 : variant === "no-phone"
                   ? ["12345"]
-                  : [
-                      "08000000000",
-                      "08000000001",
-                      "08000000002",
-                      "08000000003",
-                    ],
+                  : ["08000000000", "08000000001", "08000000002", "08000000003"],
           },
         };
       if (m.path.includes("/item/")) {
@@ -95,10 +82,7 @@ export function fakeCompanion(variant) {
         return {
           status: 200,
           body: {
-            advert: advert(
-              guid,
-              variant === "no-chat" ? { message_url: undefined } : {},
-            ),
+            advert: advert(guid, variant === "no-chat" ? { message_url: undefined } : {}),
             seller,
           },
         };
@@ -110,8 +94,7 @@ export function fakeCompanion(variant) {
     }
     if (m.action === "resource") {
       if (variant === "forbidden") return { status: 403 };
-      if (variant === "error")
-        return { error: "Complete Jiji login in the browser." };
+      if (variant === "error") return { error: "Complete Jiji login in the browser." };
       return { status: 200, body: { echo: m } };
     }
     switch (m.action) {
@@ -146,9 +129,7 @@ export function fakeCompanion(variant) {
         return {
           seller: "Example seller",
           listing_title: "Router",
-          messages: [
-            { text: "Available", time: "10:00", direction: "inbound" },
-          ],
+          messages: [{ text: "Available", time: "10:00", direction: "inbound" }],
         };
       case "saved":
         return [{ url: "https://jiji.ng/a/b/c.html", text: "Saved router" }];
