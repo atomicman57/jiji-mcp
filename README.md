@@ -2,6 +2,16 @@
 
 An independent, MIT-licensed MCP for Jiji, with **no browser extension required**. Sign in directly on Jiji in the companion's dedicated Chrome window. Codex, Claude, ChatGPT and Grokbot can share your companion through local MCP or an authenticated HTTPS relay.
 
+![Offline Jiji MCP demo listing 21 tools and calling jiji_search against fake data](docs/media/offline-demo.gif)
+
+Local fixture demo: the real MCP server with fake data, no provider connection or credentials.
+
+![MCP Inspector listing 21 Jiji tools from the local fixture server](docs/media/inspector-tools.png)
+
+![MCP Inspector result for jiji_search showing a synthetic solar panel listing priced at 25,000 NGN](docs/media/inspector-search.png)
+
+[Media capture notes](docs/media/README.md).
+
 This project is not affiliated with Jiji. Undocumented endpoints and page selectors can change. Version 0.4 is a behaviour-identical TypeScript rewrite of 0.3, which added a platform catalog with 73 read resources, 35 locally approved changes and 42 browser workflows. Coverage includes direct tools and owner handoffs; opening a workflow does not automate its final steps. Not every endpoint or write has been live-tested. See [FEATURES.md](FEATURES.md) and [VALIDATION.md](VALIDATION.md).
 
 ## Capabilities
