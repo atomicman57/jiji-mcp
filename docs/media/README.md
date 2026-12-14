@@ -8,7 +8,7 @@ Captured locally on 2026-12-14 using the real Jiji MCP server factory and synthe
 
 The temporary capture harness follows the dependency-injection approach in `tests/helpers/mcp.ts` and `tests/server.test.ts`. It imports `createServer`, injects a fake request/client, replaces global `fetch` with a throwing function, and connects `StdioServerTransport`. No vendor client, credentials, companion browser, real account or provider endpoint is used. The synthetic data is illustrative, not live Jiji marketplace data.
 
-Inspector was started with `npx @modelcontextprotocol/inspector@2.13.0 node --import tsx scripts/media/fixture-server.mjs`, bound to loopback with browser auto-open disabled. A clean Playwright Chromium context connected the fixture server, opened Tools and executed `jiji_search`. Screenshots contain only its viewport.
+Use the exact pinned Inspector command below to bind to loopback and disable browser auto-open. A clean Playwright Chromium context connected the fixture server, opened Tools and executed `jiji_search`. Screenshots contain only its viewport.
 
 Terminal capture: `asciinema rec --window-size 96x40` (asciicast v2), rendered with `agg --font-size 13 --theme github-dark --fps-cap 5 --idle-time-limit 2`. Blue lines label the capture-client command. The original temporary harnesses are now committed under `scripts/media/` with repository-relative paths; they are not installed commands. Every GIF frame and both PNGs were visually inspected. No personal data, desktop content or paid API calls are included.
 
@@ -26,11 +26,22 @@ npm install --prefix scripts/media
 npx --prefix scripts/media playwright install chromium
 ```
 
-Run Inspector with the pinned command above, browser auto-open disabled, and
-loopback-only listeners. Use port 6274 for Jiji or 6284 for Felicity; configure
-its stdio command as `node --import tsx scripts/media/fixture-server.mjs`.
+Run Inspector in a separate terminal from the repository root:
+
+```sh
+HOST=127.0.0.1 CLIENT_PORT=6274 MCP_AUTO_OPEN_ENABLED=false npx @modelcontextprotocol/inspector@2.13.0 node --import tsx scripts/media/fixture-server.mjs
+```
+
+`HOST`, `CLIENT_PORT` and `MCP_AUTO_OPEN_ENABLED` were checked against the
+published Inspector 2.13.0 package's web server entry. The UI listens at
+`http://127.0.0.1:6274`; keep authentication enabled. Open the local URL printed
+by Inspector to establish its connection before running the UI helper.
+The stdio command is `node --import tsx scripts/media/fixture-server.mjs`.
 Then run `node scripts/media/capture-ui.mjs`. The UI helper expects Inspector's
-server connection screen and writes only the browser viewport. Inspector UI
+server connection screen and writes only the browser viewport to a newly created
+system temporary directory, printing its location. It never overwrites committed
+PNGs. Inspect the results, then copy selected files into `docs/media/` explicitly
+if replacing repository media. Inspector UI
 changes may require updating selectors; the fixture client is independent of it.
 
 For the terminal recording, run `asciinema rec --window-size 96x40 --command
