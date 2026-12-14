@@ -1,22 +1,24 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
-import { WebSocketServer } from "ws";
-import { runCloudSession } from "../src/cloud-socket.mjs";
+import type { AddressInfo } from "node:net";
+import { WebSocketServer, type WebSocket } from "ws";
+import { runCloudSession } from "../src/node/companion/cloud-socket.js";
 const deferred = () => {
-  let resolve;
-  const promise = new Promise((r) => (resolve = r));
-  return { promise, resolve };
+  let resolve: () => void = () => {};
+  const promise = new Promise<void>((r) => (resolve = r));
+  return { promise, resolve: () => resolve() };
 };
 async function server() {
   const wss = new WebSocketServer({ host: "127.0.0.1", port: 0 });
   await new Promise((r) => wss.once("listening", r));
+  const { port } = wss.address() as AddressInfo;
   return {
     wss,
-    endpoint: `ws://127.0.0.1:${wss.address().port}/bridge/socket`,
+    endpoint: `ws://127.0.0.1:${port}/bridge/socket`,
     close: () =>
-      new Promise((r) => {
+      new Promise<void>((r) => {
         for (const ws of wss.clients) ws.terminate();
-        wss.close(r);
+        wss.close(() => r());
       }),
   };
 }
@@ -43,7 +45,10 @@ test("native socket authenticates in a header, deduplicates jobs, and pings with
     ws.send(JSON.stringify(job));
     ws.on("message", (message) => {
       messages++;
-      const reply = JSON.parse(message);
+      const reply = JSON.parse((message as Buffer).toString()) as {
+        id: string;
+        result: { connected: boolean };
+      };
       assert.equal(reply.id, job.job.id);
       assert.equal(reply.result.connected, true);
       done.resolve();
@@ -55,10 +60,10 @@ test("native socket authenticates in a header, deduplicates jobs, and pings with
     identity: "synthetic",
     signal: abort.signal,
     heartbeatMs: 15,
-    onConnected: ready.resolve,
-    action: async () => {
+    onConnected: () => ready.resolve(),
+    action: () => {
       calls++;
-      return { connected: true };
+      return Promise.resolve({ connected: true });
     },
   });
   try {
@@ -82,7 +87,7 @@ test("connection loss during an operation never replays it or resends its result
     release = deferred();
   let calls = 0,
     results = 0,
-    peer;
+    peer: WebSocket | undefined;
   s.wss.on("connection", (ws) => {
     peer = ws;
     ws.on("message", () => results++);
@@ -109,7 +114,7 @@ test("connection loss during an operation never replays it or resends its result
   const failed = assert.rejects(running, /disconnected/);
   try {
     await started.promise;
-    peer.close(1012, "Restart");
+    peer?.close(1012, "Restart");
     await failed;
     release.resolve();
     await new Promise((r) => setTimeout(r, 25));

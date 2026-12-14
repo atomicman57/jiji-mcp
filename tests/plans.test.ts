@@ -1,6 +1,6 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
-import { ApprovalPlans } from "../src/plans.mjs";
+import { ApprovalPlans } from "../src/node/companion/plans.js";
 test("preparing never sends, approval sends once, and repeat approval cannot duplicate it", async () => {
   const store = new ApprovalPlans();
   let sent = 0;
@@ -27,12 +27,12 @@ test("preparing never sends, approval sends once, and repeat approval cannot dup
 });
 test("uncertain delivery cannot be retried, including concurrent approval", async () => {
   const store = new ApprovalPlans();
-  const plan = store.prepare({ message: "Hello" });
-  let release;
+  const plan = store.prepare({ type: "jiji_message", message: "Hello" });
+  let release: () => void = () => {};
   const first = store.approve(
     plan.id,
     () =>
-      new Promise((resolve, reject) => {
+      new Promise((_resolve, reject) => {
         release = () => reject(new Error("Delivery status unknown"));
       }),
   );
@@ -49,7 +49,7 @@ test("uncertain delivery cannot be retried, including concurrent approval", asyn
 });
 test("expired plans do not send", async () => {
   const store = new ApprovalPlans();
-  const plan = store.prepare({ message: "Hello" });
+  const plan = store.prepare({ type: "jiji_message", message: "Hello" });
   store.get(plan.id).expires = Date.now() - 1;
   let sent = 0;
   await assert.rejects(

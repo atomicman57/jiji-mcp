@@ -1,16 +1,17 @@
-import { test } from "node:test";
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import {
   socketConnectionId,
   matchesSocket,
-} from "../cloud/socket-identity.mjs";
-function connection(initial = { protocol: 1 }) {
-  let attachment = initial,
+  type SocketAttachment,
+} from "../src/storage/socket-identity.js";
+function connection(initial: SocketAttachment = { protocol: 1 }) {
+  let attachment: unknown = initial,
     writes = 0;
   return {
     wrapper: () => ({
       deserializeAttachment: () => structuredClone(attachment),
-      serializeAttachment: (value) => {
+      serializeAttachment: (value: unknown) => {
         attachment = structuredClone(value);
         writes++;
       },
