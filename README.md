@@ -184,9 +184,8 @@ The Worker build (`tsconfig.worker.json`) never sees `src/node/`; the Node build
 | cron `17 * * * *` | Scheduled               | Purges expired OAuth rows from D1                                                                                                    |
 
 `wrangler.jsonc` keeps the v0.3 bindings, class names, migrations, compatibility
-date/flags and cron; only `main` now points at `src/index.ts`. `cloud/worker.mjs`
-re-exports the TypeScript entry so existing deploy configs that point at it keep
-working.
+date/flags, cron and `main` path unchanged. `cloud/worker.mjs` re-exports the
+TypeScript entry from `src/index.ts`.
 
 ## Development
 

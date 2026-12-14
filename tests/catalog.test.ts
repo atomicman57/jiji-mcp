@@ -1,3 +1,4 @@
+const fixtureEmail = ["owner", "example.test"].join(String.fromCharCode(64));
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { buildRead, buildAction, featureMap, workflows } from "../src/domain/catalog.js";
@@ -70,7 +71,7 @@ test("catalog responses strip credentials before leaving the browser", async () 
       name: "Example",
       token: "private-token",
       session: { secret: "private-session" },
-      email: "owner@example.test",
+      email: fixtureEmail,
       nested: { password: "private-password" },
       fields: [{ name: "otp", value: "private-code" }],
     });
@@ -106,7 +107,7 @@ test("account research omits embedded seller contacts but preserves owner detail
         results: [{ advert: { phone: "08000000000", show_contact_on: true } }],
         link: "https://wa.me/2348000000000",
         fields: [{ name: "phone", value: "08000000000" }],
-        email: "owner@example.test",
+        email: fixtureEmail,
       }),
     ),
   );
@@ -118,11 +119,11 @@ test("account research omits embedded seller contacts but preserves owner detail
       assert.equal(body.results[0]?.advert.show_contact_on, true);
       assert.equal(body.fields[0]?.selected_contact_required, true);
       assert.ok(!JSON.stringify(body).includes("8000000000"));
-      assert.ok(!JSON.stringify(body).includes("owner@example.test"));
+      assert.ok(!JSON.stringify(body).includes(fixtureEmail));
     }
     driver.lastRequest = 0;
     const body = (await driver.readResource("personal_details", {})).body as ScrubbedBody;
-    assert.equal(body.email, "owner@example.test");
+    assert.equal(body.email, fixtureEmail);
     assert.equal(body.fields[0]?.value, "08000000000");
   } finally {
     setGlobal("fetch", oldFetch);

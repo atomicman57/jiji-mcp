@@ -44,7 +44,7 @@ test("cloud OAuth pairing, PKCE, isolation, and browser routing", { timeout: 180
     convertV4MiniflareOptions({
       name: "jiji",
       modules: true,
-      scriptPath: new URL("../work/cloud-build/index.js", import.meta.url).pathname,
+      scriptPath: new URL("../work/cloud-build/worker.js", import.meta.url).pathname,
       compatibilityDate: "2026-10-01",
       compatibilityFlags: ["nodejs_compat", "global_fetch_strictly_public"],
       d1Databases: ["MCP_STORAGE"],

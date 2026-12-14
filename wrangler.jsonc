@@ -1,7 +1,7 @@
 {
   "triggers": { "crons": ["17 * * * *"] },
   "name": "jiji-browser-mcp",
-  "main": "src/index.ts",
+  "main": "cloud/worker.mjs",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "d1_databases": [

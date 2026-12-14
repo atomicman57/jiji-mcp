@@ -15,7 +15,7 @@ TypeScript rewrite with no intended behaviour change for MCP clients.
 - Added ESLint (typescript-eslint strict type-checked), Prettier and GitHub Actions CI.
 - Unchanged: tool names and schemas, wrangler bindings (`MCP_STORAGE`, `BRIDGES`),
   Durable Object class `JijiBridge`, migrations, routes, cron and compatibility settings.
-- Changed for operators: `wrangler.jsonc` `main` is now `src/index.ts`
-  (`cloud/worker.mjs` remains as a re-export shim); the local server and companion now
+- Preserved `wrangler.jsonc` byte-for-byte; `cloud/worker.mjs` re-exports the
+  TypeScript entry. The local server and companion now
   run from `dist/` — run `npm run install:companion` again after updating so agent
   configs point at `dist/node/server.js`. Reported server version is now `0.4.0`.
