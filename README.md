@@ -2,7 +2,7 @@
 
 An independent, MIT-licensed MCP for Jiji, with **no browser extension required**. Sign in directly on Jiji in the companion's dedicated Chrome window. Codex, Claude, ChatGPT and Grokbot can share your companion through local MCP or an authenticated HTTPS relay.
 
-This project is not affiliated with Jiji. Undocumented endpoints and page selectors can change. Version 0.3 adds a platform catalog with 73 read resources, 35 locally approved changes and 42 browser workflows. Coverage includes direct tools and owner handoffs; opening a workflow does not automate its final steps. Not every endpoint or write has been live-tested. See [FEATURES.md](FEATURES.md) and [VALIDATION.md](VALIDATION.md).
+This project is not affiliated with Jiji. Undocumented endpoints and page selectors can change. Version 0.4 is a behaviour-identical TypeScript rewrite of 0.3, which added a platform catalog with 73 read resources, 35 locally approved changes and 42 browser workflows. Coverage includes direct tools and owner handoffs; opening a workflow does not automate its final steps. Not every endpoint or write has been live-tested. See [FEATURES.md](FEATURES.md) and [VALIDATION.md](VALIDATION.md).
 
 ## Capabilities
 
@@ -50,7 +50,7 @@ Requires Node.js 22+ and Google Chrome.
 git clone https://github.com/atomicman57/jiji-mcp.git
 cd jiji-mcp
 npm ci
-npm run install:companion
+npm run install:companion   # compiles to dist/ first
 npm run companion
 ```
 
@@ -67,7 +67,7 @@ Use the absolute paths printed by `install:companion`:
   "mcpServers": {
     "jiji": {
       "command": "/absolute/path/to/node",
-      "args": ["/absolute/path/to/jiji-mcp/src/server.mjs"]
+      "args": ["/absolute/path/to/jiji-mcp/dist/node/server.js"]
     }
   }
 }
@@ -78,7 +78,7 @@ For Codex:
 ```toml
 [mcp_servers.jiji]
 command = "/absolute/path/to/node"
-args = ["/absolute/path/to/jiji-mcp/src/server.mjs"]
+args = ["/absolute/path/to/jiji-mcp/dist/node/server.js"]
 ```
 
 The stdio server talks to the companion through a mode-0600 Unix socket inside a mode-0700 directory. Multiple agents can share one companion. Reload MCP discovery or restart the client after updates.
@@ -111,15 +111,113 @@ npx wrangler deploy --config wrangler.local.jsonc --durable-objects-code-update-
 
 The Worker uses Cloudflare D1 and per-user Durable Objects, plus `@cloudflare/workers-oauth-provider`. Configure `PUBLIC_ORIGIN` for a custom domain. Companions use hibernating WebSockets; hosting usage costs and limits apply to the operator. Never commit credentials, browser profiles or personal deployment configuration.
 
-## Development and tests
+## Architecture
 
-```sh
-npm run cloud:build
-npm test
-npm audit
+```mermaid
+flowchart LR
+  subgraph Agents
+    A1[ChatGPT / Claude / Grokbot]
+    A2[Local agent<br/>Codex, Claude Desktop]
+  end
+  subgraph Cloudflare["Cloudflare Worker (src/index.ts)"]
+    OP["OAuthProvider<br/>/authorize · /oauth/token · /register"]
+    API["/mcp apiHandler"]
+    DO[("JijiBridge Durable Object<br/>one per companion identity")]
+    D1[("D1 MCP_STORAGE<br/>OAuth grants via D1KV")]
+  end
+  subgraph Mac["Your Mac"]
+    STDIO["stdio MCP server<br/>dist/node/server.js"]
+    COMP["Companion<br/>dist/node/companion/main.js"]
+    PANEL["Control panel<br/>127.0.0.1:38473"]
+    CHROME["Dedicated Chrome profile<br/>(Playwright)"]
+  end
+  A1 -- "OAuth + MCP over HTTPS" --> OP --> API --> DO
+  OP <--> D1
+  DO <-- "hibernating WebSocket<br/>/bridge/socket" --> COMP
+  A2 -- stdio --> STDIO -- "Unix socket (0600)" --> COMP
+  COMP --> CHROME -- "same-origin fetch" --> JIJI[(jiji.ng)]
+  PANEL -- "owner approval" --> COMP
 ```
 
-Tests cover catalog schemas, credential/payment-field rejection, per-user OAuth routing, expanded-access consent, request/approval ID separation, the local HTTP/Unix-socket boundary, and one-time approval state. Live sign-in and each client connection must be verified separately. The tests never contact a real seller or initiate payment.
+Both entry points register the **same** MCP tool set (`src/tools/`) against a
+`CompanionRequest` function: in the cloud it is a Durable Object relay to the
+companion's WebSocket, locally it is the Unix socket. Only the companion ever
+touches Jiji, inside the owner's signed-in browser.
+
+### Layering
+
+| Layer        | Path                  | Responsibility                                                                                                      |
+| ------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Worker entry | `src/index.ts`        | `fetch`/`scheduled` handlers, `OAuthProvider` wiring, exports `JijiBridge` (DO class name unchanged)                |
+| Auth         | `src/auth/consent.ts` | Pairing-code consent page, scopes, expanded-access opt-in recorded in grant props                                   |
+| HTTP         | `src/http/`           | Routes (`/bridge/*`, `/health`), JSON/HTML responses, DO client + rate limit                                        |
+| MCP          | `src/mcp/`            | `createServer()`, `registerTool()` (JSON text + `structuredContent`, uniform error mapping)                         |
+| Tools        | `src/tools/<area>.ts` | One module per tool group; zod input schemas with inferred handler types                                            |
+| Services     | `src/services/`       | Typed companion message protocol, listing client                                                                    |
+| Domain       | `src/domain/`         | Pure logic: path validation, normalisation, search query, pagination cursors, the account catalog                   |
+| Storage      | `src/storage/`        | `JijiBridge` Durable Object, `D1KV` (KV-compatible OAuth storage on D1), socket attachments                         |
+| Errors       | `src/lib/errors.ts`   | `ValidationError`, `UpstreamError`, `CompanionError`, `PermissionDeniedError`, `NotFoundError` → MCP `isError` text |
+| Node runtime | `src/node/`           | stdio server, companion (control panel, socket server, cloud relay, approval plans), Playwright driver              |
+
+The Worker build (`tsconfig.worker.json`) never sees `src/node/`; the Node build
+(`tsconfig.node.json`) compiles everything to `dist/`.
+
+### Auth flow
+
+1. The agent registers (`/register`, dynamic client registration) and starts an
+   OAuth authorization-code + PKCE flow at `/authorize`.
+2. The consent page asks for a one-time pairing code generated on the
+   companion's local control panel. The code (10 minutes, single use) binds the
+   grant to `hash(companion identity)` — the Durable Object name.
+3. `/oauth/token` issues the access token; every `/mcp` request is routed to that
+   user's `JijiBridge`. Expanded account access is a grant property, never a
+   request header.
+4. State-changing tools only _prepare_ plans. The owner approves each plan on
+   the local control panel; nothing can approve over MCP.
+
+### Storage
+
+| Binding           | Kind                    | Contents                                                                                                                             |
+| ----------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `MCP_STORAGE`     | D1                      | `oauth_kv` table (`cloud/d1-schema.sql`) behind a KV-compatible `D1KV` adapter: OAuth clients/grants/tokens and hashed pairing codes |
+| `BRIDGES`         | Durable Object (SQLite) | `JijiBridge`: companion socket, pending jobs, pairing codes, search cursors, rate limits                                             |
+| cron `17 * * * *` | Scheduled               | Purges expired OAuth rows from D1                                                                                                    |
+
+`wrangler.jsonc` keeps the v0.3 bindings, class names, migrations, compatibility
+date/flags and cron; only `main` now points at `src/index.ts`. `cloud/worker.mjs`
+re-exports the TypeScript entry so existing deploy configs that point at it keep
+working.
+
+## Development
+
+```sh
+npm ci
+npm run typecheck   # worker, node and test projects (strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes)
+npm run lint        # typescript-eslint (strict type-checked) + prettier --check
+npm test            # vitest; bundles the Worker with `wrangler deploy --dry-run` first
+npm run build       # dist/ for Node + dry-run Worker bundle in work/cloud-build (never deploys)
+```
+
+`SKIP_WORKER_BUILD=1 npm test` reuses an existing bundle. No test contacts the
+network, Jiji, a seller or Cloudflare.
+
+### Tests
+
+- **Contract** (`tests/contract.test.ts`): `tests/fixtures/mcp-contract.json` was
+  recorded from the v0.3.3 JavaScript (`scripts/contract/record.mjs`, before the
+  rewrite). It holds the exact `tools/list` (names, descriptions, annotations,
+  input/output JSON Schemas), server info, instructions and the results of 58
+  tool calls against a scripted fake companion (success, forbidden, changed
+  format, errors). The TypeScript server must reproduce all of it.
+- **Worker integration** (`tests/cloud.test.ts`): Miniflare runs the real
+  dry-run bundle with D1 + the Durable Object: OAuth registration, PKCE, pairing,
+  per-user isolation, hibernation, expanded-access consent and code replay.
+- **Unit**: catalog safety rules, D1KV, approval plans, cloud socket/recovery,
+  browser lifecycle, the local socket/HTTP boundary, and `FEATURES.json`
+  generation (`npm run catalog:write`).
+
+CI (`.github/workflows/ci.yml`) runs typecheck, lint, tests and the dry-run
+build on every push and pull request without secrets.
 
 See [SECURITY.md](SECURITY.md) for trust boundaries and [FEATURES.md](FEATURES.md) for explicit coverage and gaps.
 
