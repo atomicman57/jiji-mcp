@@ -1,6 +1,6 @@
 {
   "name": "jiji-browser-mcp",
-  "version": "0.3.3",
+  "version": "0.4.0",
   "description": "Extension-free Jiji MCP with browser login, marketplace research and locally approved account actions",
   "type": "module",
   "license": "MIT",
@@ -8,14 +8,21 @@
     "node": ">=22"
   },
   "scripts": {
-    "start": "node src/server.mjs",
-    "test": "node --test tests/*.test.mjs",
-    "install:bridge": "node scripts/install.mjs",
-    "cloud:build": "wrangler deploy --dry-run --outdir work/cloud-build",
+    "start": "node dist/node/server.js",
+    "companion": "node dist/node/companion/main.js",
+    "build": "npm run build:node && npm run build:worker",
+    "build:node": "tsc -p tsconfig.node.json",
+    "build:worker": "wrangler deploy --dry-run --outdir work/cloud-build",
+    "cloud:build": "npm run build:worker",
     "cloud:deploy": "wrangler deploy --durable-objects-code-update-mode immediate",
-    "companion": "node src/companion.mjs",
-    "catalog:write": "node scripts/catalog.mjs",
-    "install:companion": "node scripts/install.mjs"
+    "typecheck": "tsc -p tsconfig.worker.json --noEmit && tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.json --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "catalog:write": "tsx scripts/catalog.ts",
+    "install:bridge": "npm run build:node && node scripts/install.mjs",
+    "install:companion": "npm run build:node && node scripts/install.mjs"
   },
   "dependencies": {
     "@cloudflare/workers-oauth-provider": "^1.2.3",
@@ -25,8 +32,18 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261211.1",
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.0.0",
+    "@types/ws": "^8.18.2",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
     "miniflare": "^5.20261006.1-alpha",
     "prettier": "^3.9.10",
+    "tsx": "^4.23.16",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^4.1.12",
     "wrangler": "^4.149.0"
   },
   "overrides": {
