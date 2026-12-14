@@ -1,7 +1,9 @@
 // Records the observable MCP contract of the JavaScript v0.3.3 implementation:
 // server info, instructions, the full tools/list payload and the result of every
 // scenario call (plus the exact companion requests each call made).
-// Run at the commit that introduced it: `node scripts/contract/record.mjs`.
+// Historical recorder: run ONLY in a checkout of base commit 24f958e:
+// `git switch --detach 24f958e && npm ci && node scripts/contract/record.mjs`.
+// src/tools.mjs intentionally refers to that JavaScript baseline, not the port.
 import { readFile, writeFile } from "node:fs/promises";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";

@@ -227,3 +227,12 @@ The companion uses an authenticated WebSocket to `/bridge/socket`. The relay acc
 ## ChatGPT compatibility
 
 On 2026-10-27, the web verification chat rendered Jiji tool results correctly with GPT-5.6 Sol Medium. GPT-6 returned successful connector calls but its final response displayed “This response couldn’t load.” If affected, select GPT-5.6 Sol in that Jiji chat and send a fresh request. This is an observed client workaround; it does not establish that every model has the issue. Tool results include both JSON text and a matching `structuredContent.data` payload with an output schema.
+
+## Upgrading from 0.3.x
+
+Run `npm ci && npm run install:companion` in the updated checkout. This builds
+Node output and reinstalls the companion launcher. Point existing MCP client
+launch configurations at `dist/node/server.js` (with `node` as the command),
+then restart the companion and reconnect/restart your MCP clients. Existing
+browser profiles, pairings, OAuth grants and stored pagination cursors retain
+their on-disk formats; keep the existing data directories and cloud bindings.

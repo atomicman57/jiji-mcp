@@ -1,6 +1,6 @@
 # Persistent MCP storage
 
-This deployment uses D1 (`MCP_STORAGE`) instead of Workers KV. Keep the existing Durable Object bindings and migrations. The adapter in `cloud/d1-kv.mjs` exposes the same get/put/delete/list interface required by the OAuth provider or cache; the OAUTH_KV/CHOWDECK_CACHE property is a JavaScript adapter, not a KV namespace.
+This deployment uses D1 (`MCP_STORAGE`) instead of Workers KV. Keep the existing Durable Object bindings and migrations. The adapter in `src/storage/d1-kv.ts` exposes the same get/put/delete/list interface required by the OAuth provider or cache; the OAUTH_KV property is a JavaScript adapter, not a KV namespace.
 
 Use the D1 database bound as `MCP_STORAGE` in your private deployment configuration. For an existing deployment, preserve that database, Durable Object bindings and secrets; do not recreate or replace populated storage during deployment. The repository configuration contains a placeholder database ID.
 
