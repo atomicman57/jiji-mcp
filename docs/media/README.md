@@ -29,16 +29,22 @@ npx --prefix scripts/media playwright install chromium
 Run Inspector in a separate terminal from the repository root:
 
 ```sh
+export MCP_INSPECTOR_API_TOKEN=$(openssl rand -hex 32)
 HOST=127.0.0.1 CLIENT_PORT=6274 MCP_AUTO_OPEN_ENABLED=false npx @modelcontextprotocol/inspector@2.13.0 node --import tsx scripts/media/fixture-server.mjs
 ```
 
-`HOST`, `CLIENT_PORT` and `MCP_AUTO_OPEN_ENABLED` were checked against the
-published Inspector 2.13.0 package's web server entry. The UI listens at
-`http://127.0.0.1:6274`; keep authentication enabled. Open the local URL printed
-by Inspector to establish its connection before running the UI helper.
-The stdio command is `node --import tsx scripts/media/fixture-server.mjs`.
-Then run `node scripts/media/capture-ui.mjs`. The UI helper expects Inspector's
-server connection screen and writes only the browser viewport to a newly created
+`HOST`, `CLIENT_PORT`, `MCP_AUTO_OPEN_ENABLED` and `MCP_INSPECTOR_API_TOKEN`
+were checked against the published Inspector 2.13.0 package's web server entry.
+The UI listens at `http://127.0.0.1:6274`; keep authentication enabled. Without
+`MCP_INSPECTOR_API_TOKEN`, Inspector generates a random token per run and a
+headless browser cannot connect. The stdio command is
+`node --import tsx scripts/media/fixture-server.mjs`.
+Then, in a second terminal with the same `MCP_INSPECTOR_API_TOKEN` exported, run
+`node scripts/media/capture-ui.mjs`; it opens
+`http://127.0.0.1:6274/?MCP_INSPECTOR_API_TOKEN=...`. Alternatively pass the
+URL Inspector prints: `node scripts/media/capture-ui.mjs '<printed URL>'`. The
+token is a local, per-session value; never commit or share it. The UI helper
+expects Inspector's server connection screen and writes only the browser viewport to a newly created
 system temporary directory, printing its location. It never overwrites committed
 PNGs. Inspect the results, then copy selected files into `docs/media/` explicitly
 if replacing repository media. Inspector UI
