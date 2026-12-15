@@ -39,7 +39,9 @@ The UI listens at `http://127.0.0.1:6274`; keep authentication enabled. Without
 `MCP_INSPECTOR_API_TOKEN`, Inspector generates a random token per run and a
 headless browser cannot connect. The stdio command is
 `node --import tsx scripts/media/fixture-server.mjs`.
-Then, in a second terminal with the same `MCP_INSPECTOR_API_TOKEN` exported, run
+Before starting Inspector in terminal 1, copy the token with
+`echo "$MCP_INSPECTOR_API_TOKEN"`. Export that same value as
+`MCP_INSPECTOR_API_TOKEN` in terminal 2 (exports do not carry across terminals), then run
 `node scripts/media/capture-ui.mjs`; it opens
 `http://127.0.0.1:6274/?MCP_INSPECTOR_API_TOKEN=...`. Alternatively pass the
 URL Inspector prints: `node scripts/media/capture-ui.mjs '<printed URL>'`. The
