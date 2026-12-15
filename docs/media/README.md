@@ -30,6 +30,7 @@ Run Inspector in a separate terminal from the repository root:
 
 ```sh
 export MCP_INSPECTOR_API_TOKEN=$(openssl rand -hex 32)
+echo "$MCP_INSPECTOR_API_TOKEN"
 HOST=127.0.0.1 CLIENT_PORT=6274 MCP_AUTO_OPEN_ENABLED=false npx @modelcontextprotocol/inspector@2.13.0 node --import tsx scripts/media/fixture-server.mjs
 ```
 
